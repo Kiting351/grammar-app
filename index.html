@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خبير النحو - التعلم بالممارسة</title>
+    <style>
+        /* ==========================================================================
+           1. الإعدادات الأساسية والمتغيرات
+           ========================================================================== */
+        :root {
+            --primary-color: #4A90E2; /* أزرق هادئ */
+            --secondary-color: #50E3C2; /* أخضر نعناعي */
+            --accent-color: #F5A623; /* برتقالي دافئ */
+            --danger-color: #FF5A5F; /* أحمر ناعم */
+            --success-color: #2ECC71; /* أخضر نجاح */
+            --bg-color: #F4F7F6; /* خلفية رمادية فاتحة */
+            --card-bg: #FFFFFF;
+            --text-main: #333333;
+            --text-muted: #777777;
+            --border-radius: 16px;
+            --shadow: 0 8px 20px rgba(0,0,0,0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            font-size: 18px;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           2. التخطيط العام (Layout)
+           ========================================================================== */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: var(--bg-color);
+        }
+
+        .stat-score { color: var(--accent-color); }
+        .stat-correct { color: var(--success-color); }
+        .stat-wrong { color: var(--danger-color); }
+
+        /* شريط التقدم */
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: #E0E0E0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--success-color);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* إدارة العرض */
+        .view {
+            display: none;
+            animation: fadeIn 0.5s ease;
+            flex: 1;
+        }
+        .view.active {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================================================
+           3. المكونات (Cards, Buttons)
+           ========================================================================== */
+        h1, h2, h3 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            background: var(--primary-color);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+            filter: brightness(1.1);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary { background: var(--secondary-color); color: #222; }
+        .btn-accent { background: var(--accent-color); }
+        .btn-success { background: var(--success-color); }
+        .btn-danger { background: var(--danger-color); }
+        .btn-outline { background: transparent; color: var(--primary-color); border: 2px solid var(--primary-color); box-shadow: none; }
+        .btn-outline:hover { background: var(--primary-color); color: white; }
+
+        .grid-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            padding: 20px;
+            font-size: 1.1rem;
+            border-radius: var(--border-radius);
+            background: #F8F9FA;
+            border: 2px solid #E9ECEF;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: bold;
+        }
+
+        .option-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .sentence-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text-main);
+            padding: 20px;
+            background: #FFFBEA;
+            border-radius: var(--border-radius);
+            border: 2px dashed var(--accent-color);
+            margin-bottom: 20px;
+        }
+        
+        .highlight {
+            color: var(--danger-color);
+            text-decoration: underline;
+        }
+
+        /* ==========================================================================
+           4. الألعاب التفاعلية
+           ========================================================================== */
+        
+        /* لعبة السحب والإفلات */
+        .dnd-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .dnd-column {
+            flex: 1;
+            min-width: 250px;
+            background: #F8F9FA;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            min-height: 300px;
+        }
+        .draggable {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            cursor: grab;
+            border-right: 5px solid var(--primary-color);
+            user-select: none;
+        }
+        .draggable:active { cursor: grabbing; }
+        .dropzone {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 2px dashed #CCC;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+        .dropzone.dragover {
+            background: #E8F4F8;
+            border-color: var(--primary-color);
+        }
+
+        /* لعبة الذاكرة */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+        .memory-card {
+            aspect-ratio: 1;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .memory-card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .memory-card.flipped .memory-card-inner {
+            transform: rotateY(180deg);
+        }
+        .memory-card-front, .memory-card-back {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        .memory-card-front {
+            background: var(--primary-color);
+            color: white;
+            font-size: 2rem;
+        }
+        .memory-card-back {
+            background: white;
+            color: var(--text-main);
+            transform: rotateY(180deg);
+            border: 2px solid var(--primary-color);
+        }
+        .memory-card.matched .memory-card-back {
+            background: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+
+        /* عجلة الحظ */
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+        }
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                #FF5A5F 0deg 60deg, 
+                #4A90E2 60deg 120deg, 
+                #50E3C2 120deg 180deg, 
+                #F5A623 180deg 240deg, 
+                #9B59B6 240deg 300deg, 
+                #34495E 300deg 360deg
+            );
+            transition: transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .wheel-pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0; 
+            height: 0; 
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 30px solid #222;
+            z-index: 10;
+        }
+
+        /* التغذية الراجعة (Modal) */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .feedback-icon { font-size: 4rem; margin-bottom: 15px; }
+        .explanation { background: #F8F9FA; padding: 15px; border-radius: 8px; margin: 15px 0; text-align: right; }
+
+        /* الطباعة */
+        @media print {
+            header, .btn, .stats-bar { display: none !important; }
+            body { background: white; }
+            .card { box-shadow: none; border: 1px solid #CCC; }
+        }
+
+        /* الهواتف */
+        @media (max-width: 600px) {
+            .sentence-display { font-size: 1.5rem; }
+            .btn { width: 100%; margin-bottom: 10px; }
+            .stats-bar { width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header: Stats and Progress -->
+    <header id="main-header">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <button class="btn btn-outline" onclick="app.goHome()" style="padding: 10px 15px; font-size: 1rem;">🏠 الرئيسية</button>
+            <h2 style="margin: 0; color: var(--primary-color);">خبير النحو</h2>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-item stat-score">🏆 <span id="score-val">0</span> نقطة</div>
+            <div class="stat-item stat-correct">✅ <span id="correct-val">0</span></div>
+            <div class="stat-item stat-wrong">❌ <span id="wrong-val">0</span></div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-fill" id="progress-bar"></div>
+        </div>
+    </header>
+
+    <!-- 1. Home View -->
+    <div id="view-home" class="view active">
+        <div class="card">
+            <h1 style="font-size: 2.5rem;">🌟 مرحباً بك في عالم النحو الممتع 🌟</h1>
+            <p style="font-size: 1.2rem; color: var(--text-muted); margin-bottom: 30px;">
+                اختر نوع الجملة لنبدأ التعلم والمرح!
+            </p>
+            <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="app.selectCategory('verbal')" style="font-size: 1.5rem; padding: 20px 40px;">
+                    🏃‍♂️ الجملة الفعلية
+                </button>
+                <button class="btn btn-secondary" onclick="app.selectCategory('nominal')" style="font-size: 1.5rem; padding: 20px 40px;">
+                    🏠 الجملة الاسمية
+                </button>
+            </div>
+            <br><br>
+            <button class="btn btn-accent" onclick="app.startFinalExam()">🎓 الاختبار النهائي الشامل</button>
+        </div>
+    </div>
+
+    <!-- 2. Activity Menu View -->
+    <div id="view-menu" class="view">
+        <div class="card">
+            <h2 id="menu-title">قائمة الأنشطة</h2>
+            <div class="grid-options" id="activity-list">
+                <!-- يتم توليد الأزرار هنا عبر جافاسكريبت -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Quiz View (Activities 1, 2, 3, 6) -->
+    <div id="view-quiz" class="view">
+        <div class="card">
+            <h3 id="quiz-question-type">نوع السؤال</h3>
+            <div class="sentence-display" id="quiz-sentence">الجملة هنا</div>
+            <div class="grid-options" id="quiz-options">
+                <!-- أزرار الخيارات -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Drag & Drop View -->
+    <div id="view-dnd" class="view">
+        <div class="card">
+            <h3>السحب والإفلات (أو النقر للربط) 🧩</h3>
+            <p style="color: var(--text-muted); margin-bottom: 15px;">اسحب الجملة إلى الصندوق المناسب، أو انقر على الجملة ثم انقر على الصندوق.</p>
+            <div class="dnd-container">
+                <div class="dnd-column" id="dnd-items">
+                    <!-- الجمل القابلة للسحب -->
+                </div>
+                <div class="dnd-column" id="dnd-targets">
+                    <!-- مناطق الإسقاط -->
+                </div>
+            </div>
+            <button class="btn btn-success" style="margin-top: 20px;" onclick="app.checkDragAndDrop()">تحقق من الإجابة</button>
+        </div>
+    </div>
+
+    <!-- 5. Complete Table (Input) View -->
+    <div id="view-input" class="view">
+        <div class="card">
+            <h3>أكمل الجدول ✍️</h3>
+            <p>اكتب جملة تتوفر فيها الشروط التالية:</p>
+            <div style="background: #F8F9FA; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <p><strong>الوظيفة المطلوبة:</strong> <span id="input-function" style="color: var(--primary-color);"></span></p>
+                <p><strong>الصيغة المطلوبة:</strong> <span id="input-form" style="color: var(--accent-color);"></span></p>
+            </div>
+            <textarea id="user-sentence" rows="3" style="width: 100%; padding: 15px; font-size: 1.2rem; border: 2px solid #CCC; border-radius: 10px; margin-bottom: 20px;" placeholder="اكتب جملتك هنا..."></textarea>
+            
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button class="btn btn-success" onclick="app.showSampleAnswer()">إظهار الإجابة النموذجية 💡</button>
+                <button class="btn btn-outline" onclick="app.nextQuestion()">تمرين جديد 🔄</button>
+            </div>
+            <div id="sample-answer-box" style="display: none; margin-top: 20px; padding: 15px; background: #E8F4F8; border-right: 5px solid var(--primary-color); border-radius: 8px; text-align: right;">
+                <!-- الإجابة النموذجية -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Memory Game View -->
+    <div id="view-memory" class="view">
+        <div class="card">
+            <h3>لعبة الذاكرة 🧠</h3>
+            <p style="margin-bottom: 20px;">طابق بين الجملة وبين إعرابها (الوظيفة أو الصيغة)</p>
+            <div class="memory-grid" id="memory-board">
+                <!-- البطاقات تولد هنا -->
+            </div>
+            <button class="btn btn-outline" style="margin-top: 20px;" onclick="app.setupMemoryGame()">إعادة اللعب 🔄</button>
+        </div>
+    </div>
+
+    <!-- 7. Wheel of Fortune View -->
+    <div id="view-wheel" class="view">
+        <div class="card">
+            <h3>عجلة الحظ 🎲</h3>
+            <p>أدر العجلة لتحصل على تحدٍ عشوائي!</p>
+            
+            <div class="wheel-container" style="margin: 30px auto;">
+                <div class="wheel-pointer"></div>
+                <div class="wheel" id="spin-wheel"></div>
+            </div>
+            
+            <button class="btn btn-accent" onclick="app.spinWheel()">أدر العجلة!</button>
+            
+            <div id="wheel-result" style="display: none; margin-top: 30px; padding: 20px; background: #FFFBEA; border-radius: 10px; border: 2px dashed var(--accent-color);">
+                <h4 style="margin-bottom: 10px;">التحدي:</h4>
+                <p>وظيفة: <strong id="wheel-func"></strong> | صيغة: <strong id="wheel-form"></strong></p>
+                <p style="margin-top: 15px; color: var(--text-muted); font-size: 0.9rem;">هل يمكنك الإتيان بجملة؟ فكر جيداً ثم تأكد.</p>
+                <button class="btn btn-outline" style="margin-top: 10px;" onclick="app.showWheelAnswer()">إظهار مثال 💡</button>
+                <div id="wheel-answer-box" style="display:none; margin-top: 15px; font-weight: bold; color: var(--primary-color);"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Feedback -->
+    <div class="modal-overlay" id="feedback-modal">
+        <div class="modal-content">
+            <div class="feedback-icon" id="feedback-icon">✅</div>
+            <h2 id="feedback-title">أحسنت!</h2>
+            <div class="explanation" id="feedback-explanation">
+                الشرح النحوي يظهر هنا...
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                <button class="btn btn-outline" id="btn-retry" style="display:none;" onclick="app.closeModal()">إعادة المحاولة 🔄</button>
+                <button class="btn btn-primary" id="btn-next" onclick="app.nextQuestion()">السؤال التالي ➡️</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ==========================================================================
+     Javascript Application Logic
+     ========================================================================== -->
+<script>
+/**
+ * قاعدة البيانات النحوية (شاملة ومفصلة)
+ * تحتوي على الجملة، الكلمة المستهدفة، الوظيفة، الصيغة، وتفسير نحوي.
+ */
+const DB = {
+    verbal: [
+        // الفاعل
+        { sentence: "جاءَ الولدُ.", target: "الولدُ", function: "فاعل", form: "مفرد", rule: "الفاعل هنا اسم مفرد مرفوع وعلامة رفعه الضمة." },
+        { sentence: "ذهبتُ إلى المدرسة.", target: "تُ", function: "فاعل", form: "ضمير", rule: "التاء المتحركة ضمير متصل مبني في محل رفع فاعل." },
+        { sentence: "نجحَ هذا التلميذ.", target: "هذا", function: "فاعل", form: "اسم إشارة", rule: "اسم الإشارة مبني في محل رفع فاعل." },
+        { sentence: "فازَ الذي اجتهدَ.", target: "الذي اجتهدَ", function: "فاعل", form: "اسم موصول", rule: "الاسم الموصول وصلته في محل رفع فاعل." },
+        { sentence: "حضرَ مديرُ المدرسةِ.", target: "مديرُ المدرسةِ", function: "فاعل", form: "مركب إضافي", rule: "الفاعل مركب إضافي (مضاف ومضاف إليه)." },
+        { sentence: "فازَ التلميذُ المجتهدُ.", target: "التلميذُ المجتهدُ", function: "فاعل", form: "مركب نعتي", rule: "الفاعل مركب نعتي (منعوت ونعت)." },
+        { sentence: "جاءَ المهندسُ أحمدُ.", target: "المهندسُ أحمدُ", function: "فاعل", form: "مركب بدلي", rule: "الفاعل مركب بدلي (مبدل منه وبدل)." },
+        { sentence: "يُسعدني أن تنجحَ.", target: "أن تنجحَ", function: "فاعل", form: "مركب شبه إسنادي فعلي", rule: "المصدر المؤول من أن والفعل في محل رفع فاعل." },
+        
+        // المفعول به
+        { sentence: "قرأ التلميذُ قصةً.", target: "قصةً", function: "مفعول به", form: "مفرد", rule: "المفعول به اسم مفرد منصوب." },
+        { sentence: "ساعدتُهُ في واجبه.", target: "ـهُ", function: "مفعول به", form: "ضمير", rule: "هاء الغائب ضمير متصل في محل نصب مفعول به." },
+        { sentence: "رأيتُ هذين الرجلين.", target: "هذين", function: "مفعول به", form: "اسم إشارة", rule: "اسم إشارة في محل نصب مفعول به." },
+        { sentence: "شكرتُ الذي ساعدني.", target: "الذي ساعدني", function: "مفعول به", form: "اسم موصول", rule: "اسم موصول وصلته في محل نصب مفعول به." },
+        { sentence: "قطفتُ زهرةَ الحديقةِ.", target: "زهرةَ الحديقةِ", function: "مفعول به", form: "مركب إضافي", rule: "المفعول به مركب إضافي منصوب." },
+        { sentence: "اشتريتُ كتاباً مفيداً.", target: "كتاباً مفيداً", function: "مفعول به", form: "مركب نعتي", rule: "المفعول به مركب نعتي منصوب." },
+        { sentence: "أريدُ أن أتعلمَ.", target: "أن أتعلمَ", function: "مفعول به", form: "مركب شبه إسنادي فعلي", rule: "المصدر المؤول في محل نصب مفعول به." },
+        { sentence: "علمتُ أنّ الامتحانَ سهلٌ.", target: "أنّ الامتحانَ سهلٌ", function: "مفعول به", form: "مركب شبه إسنادي اسمي", rule: "أنّ واسمها وخبرها سدت مسد المفعولين." },
+
+        // الحال
+        { sentence: "عادَ الجنديُّ منتصراً.", target: "منتصراً", function: "حال", form: "مفرد", rule: "الحال اسم مفرد نكرة منصوب يبين هيئة صاحبه." },
+        { sentence: "أقبلَ الطفلُ يضحكُ.", target: "يضحكُ", function: "حال", form: "مركب شبه إسنادي فعلي", rule: "الجملة الفعلية في محل نصب حال." },
+        { sentence: "رأيتُ العصفورَ في القفصِ.", target: "في القفصِ", function: "حال", form: "مركب جري", rule: "شبه الجملة من الجار والمجرور في محل نصب حال." },
+
+        // المفعول فيه
+        { sentence: "سافرتُ ليلاً.", target: "ليلاً", function: "مفعول فيه", form: "مفرد", rule: "ظرف زمان مفرد منصوب." },
+        { sentence: "جلستُ تحتَ الشجرةِ.", target: "تحتَ الشجرةِ", function: "مفعول فيه", form: "مركب إضافي", rule: "المفعول فيه مركب إضافي يدل على المكان." },
+        
+        // المفعول لأجله
+        { sentence: "وقفتُ احتراماً للمعلم.", target: "احتراماً", function: "مفعول لأجله", form: "مفرد", rule: "اسم منصوب يبين سبب وقوع الفعل." },
+        { sentence: "أدرسُ طمعاً في النجاح.", target: "طمعاً", function: "مفعول لأجله", form: "مفرد", rule: "اسم منصوب يبين سبب الدراسة." },
+        
+        // المفعول المطلق
+        { sentence: "فرحتُ فرحاً.", target: "فرحاً", function: "مفعول مطلق", form: "مفرد", rule: "مصدر منصوب من جنس الفعل لتوكيده." },
+        { sentence: "دافعَ الجنديُّ دفاعَ الأبطالِ.", target: "دفاعَ الأبطالِ", function: "مفعول مطلق", form: "مركب إضافي", rule: "مفعول مطلق مركب إضافي مبين للنوع." },
+        { sentence: "انتصرنا انتصاراً عظيماً.", target: "انتصاراً عظيماً", function: "مفعول مطلق", form: "مركب نعتي", rule: "مفعول مطلق مركب نعتي مبين للنوع." }
+    ],
+    nominal: [
+        // المبتدأ
+        { sentence: "السماءُ صافيةٌ.", target: "السماءُ", function: "مبتدأ", form: "مفرد", rule: "المبتدأ اسم مفرد مرفوع." },
+        { sentence: "نحنُ مجتهدون.", target: "نحنُ", function: "مبتدأ", form: "ضمير", rule: "ضمير منفصل مبني في محل رفع مبتدأ." },
+        { sentence: "هذا الكتابُ مفيدٌ.", target: "هذا", function: "مبتدأ", form: "اسم إشارة", rule: "اسم إشارة مبني في محل رفع مبتدأ." },
+        { sentence: "الذي يدرسُ ينجحُ.", target: "الذي يدرسُ", function: "مبتدأ", form: "اسم موصول", rule: "اسم موصول وصلته في محل رفع مبتدأ." },
+        { sentence: "نورُ الشمسِ ساطعٌ.", target: "نورُ الشمسِ", function: "مبتدأ", form: "مركب إضافي", rule: "المبتدأ مركب إضافي مرفوع." },
+        { sentence: "العملُ الصالحُ نافعٌ.", target: "العملُ الصالحُ", function: "مبتدأ", form: "مركب نعتي", rule: "المبتدأ مركب نعتي مرفوع." },
+
+        // الخبر
+        { sentence: "العلمُ نورٌ.", target: "نورٌ", function: "خبر", form: "مفرد", rule: "خبر المبتدأ مفرد مرفوع." },
+        { sentence: "الحديقةُ أزهارُها جميلةٌ.", target: "أزهارُها جميلةٌ", function: "خبر", form: "مركب شبه إسنادي اسمي", rule: "جملة اسمية في محل رفع خبر." },
+        { sentence: "التلميذُ يراجعُ دروسَه.", target: "يراجعُ دروسَه", function: "خبر", form: "مركب شبه إسنادي فعلي", rule: "جملة فعلية في محل رفع خبر." },
+        { sentence: "العصفورُ في القفصِ.", target: "في القفصِ", function: "خبر", form: "مركب جري", rule: "شبه جملة (جار ومجرور) في محل رفع خبر." },
+
+        // كان وأخواتها
+        { sentence: "كانَ الطقسُ جميلاً.", target: "الطقسُ", function: "اسم كان", form: "مفرد", rule: "اسم كان مرفوع وعلامة رفعه الضمة." },
+        { sentence: "أصبحَ التلميذُ المجتهدُ متفوقاً.", target: "التلميذُ المجتهدُ", function: "اسم أصبح", form: "مركب نعتي", rule: "اسم أصبح مركب نعتي مرفوع." },
+        { sentence: "ظلّ العاملُ يعملُ بنشاط.", target: "يعملُ بنشاط", function: "خبر ظل", form: "مركب شبه إسنادي فعلي", rule: "الجملة الفعلية في محل نصب خبر ظل." },
+        { sentence: "باتَ الحارسُ في المصنع.", target: "في المصنع", function: "خبر بات", form: "مركب جري", rule: "شبه جملة في محل نصب خبر بات." },
+
+        // إن وأخواتها
+        { sentence: "إنّ العلمَ نافعٌ.", target: "العلمَ", function: "اسم إن", form: "مفرد", rule: "اسم إن منصوب وعلامة نصبه الفتحة." },
+        { sentence: "لعلّ المطرَ ينزلُ.", target: "ينزلُ", function: "خبر لعل", form: "مركب شبه إسنادي فعلي", rule: "الجملة الفعلية في محل رفع خبر لعل." },
+        { sentence: "كأنّ الجنديَّ أسدٌ.", target: "أسدٌ", function: "خبر كأن", form: "م مفرد", rule: "خبر كأن مفرد مرفوع." },
+        { sentence: "ليتَ الشبابَ يعودُ يوماً.", target: "يعودُ يوماً", function: "خبر ليت", form: "مركب شبه إسنادي فعلي", rule: "الجملة الفعلية في محل رفع خبر ليت." }
+    ]
+};
+
+// استخراج قوائم فريدة للخيارات
+const ALL_FUNCTIONS = [...new Set([...DB.verbal, ...DB.nominal].map(i => i.function))];
+const ALL_FORMS = [...new Set([...DB.verbal, ...DB.nominal].map(i => i.form))];
+
+/**
+ * كائن إدارة حالة التطبيق (State)
+ */
+const app = {
+    currentCategory: null, // 'verbal' or 'nominal'
+    currentActivity: null,
+    score: 0,
+    correctCount: 0,
+    wrongCount: 0,
+    questionsQueue: [],
+    currentQuestionIndex: 0,
+    currentQuestionData: null,
+    
+    // متغيرات مساعدة للسحب والإفلات
+    draggedItem: null,
+    selectedDragItem: null,
+    dndMatches: {},
+
+    /** التنقل الأساسي */
+    switchView(viewId) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+    },
+
+    goHome() {
+        this.switchView('view-home');
+        this.currentCategory = null;
+        this.currentActivity = null;
+    },
+
+    selectCategory(cat) {
+        this.currentCategory = cat;
+        this.renderMenu();
+        this.switchView('view-menu');
+    },
+
+    /** قائمة الأنشطة */
+    activities: [
+        { id: 1, name: "1. اختيار الوظيفة 🎯", desc: "حدد الوظيفة النحوية للكلمة الملونة." },
+        { id: 2, name: "2. اختيار الصيغة 📝", desc: "حدد الصيغة النحوية للكلمة الملونة." },
+        { id: 3, name: "3. الوظيفة والصيغة 🏆", desc: "تحديد مركب شامل." },
+        { id: 4, name: "4. السحب والإفلات (وظائف) 🧩", desc: "طابق الجمل مع وظائفها." },
+        { id: 5, name: "5. السحب والإفلات (صيغ) 🧩", desc: "طابق الجمل مع صيغها." },
+        { id: 6, name: "6. صح أم خطأ؟ ✔️✖️", desc: "حلل الجملة واحكم على صحة الإعراب." },
+        { id: 7, name: "7. أكمل الجدول ✍️", desc: "هات جملة حسب المطلوب." },
+        { id: 8, name: "8. لعبة الذاكرة 🧠", desc: "ابحث عن الأزواج المتطابقة." },
+        { id: 9, name: "9. عجلة الحظ 🎲", desc: "تحديات عشوائية مفاجئة." },
+        { id: 10, name: "10. اختبار نهائي 🎓", desc: "اختبر معلوماتك في 30 سؤالاً." }
+    ],
+
+    renderMenu() {
+        const title = this.currentCategory === 'verbal' ? 'الجملة الفعلية - الأنشطة' : 'الجملة الاسمية - الأنشطة';
+        document.getElementById('menu-title').innerText = title;
+        
+        const list = document.getElementById('activity-list');
+        list.innerHTML = '';
+        
+        this.activities.forEach(act => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = `<div style="font-size:1.2rem; color:var(--primary-color)">${act.name}</div><div style="font-size:0.9rem; margin-top:5px;">${act.desc}</div>`;
+            btn.onclick = () => this.startActivity(act.id);
+            list.appendChild(btn);
+        });
+    },
+
+    /** بناء بنك الأسئلة للنشاط المختار */
+    startActivity(type) {
+        this.currentActivity = type;
+        this.questionsQueue = [];
+        this.currentQuestionIndex = 0;
+
+        // تجهيز الداتا
+        let sourceData = this.currentCategory ? [...DB[this.currentCategory]] : [...DB.verbal, ...DB.nominal];
+        this.shuffle(sourceData);
+
+        if (type === 10) {
+            // اختبار نهائي - 30 سؤال مختلط
+            sourceData = [...DB.verbal, ...DB.nominal];
+            this.shuffle(sourceData);
+            sourceData = sourceData.slice(0, 30);
+        }
+
+        // إعداد واجهة النشاط بناء على النوع
+        if ([1, 2, 3, 6, 10].includes(type)) {
+            this.buildQuizQuestions(sourceData, type);
+            this.switchView('view-quiz');
+            this.showNextQuizQuestion();
+        } else if (type === 4 || type === 5) {
+            this.switchView('view-dnd');
+            this.setupDragAndDrop(sourceData, type);
+        } else if (type === 7) {
+            this.switchView('view-input');
+            this.setupInputActivity(sourceData);
+        } else if (type === 8) {
+            this.switchView('view-memory');
+            this.setupMemoryGame(sourceData);
+        } else if (type === 9) {
+            this.switchView('view-wheel');
+        }
+    },
+
+    buildQuizQuestions(data, type) {
+        data.forEach(item => {
+            let qType = type;
+            if (type === 10) {
+                // عشوائي في الاختبار النهائي
+                const types = [1, 2, 3, 6];
+                qType = types[Math.floor(Math.random() * types.length)];
+            }
+
+            let question = { data: item, type: qType };
+            
+            // توليد خيارات خاطئة
+            if (qType === 1) { // وظيفة
+                question.options = this.generateOptions(item.function, ALL_FUNCTIONS);
+            } else if (qType === 2) { // صيغة
+                question.options = this.generateOptions(item.form, ALL_FORMS);
+            } else if (qType === 3) { // وظيفة + صيغة
+                const correctAnswer = `${item.function} - ${item.form}`;
+                const wrong1 = `${this.getRandom(ALL_FUNCTIONS)} - ${item.form}`;
+                const wrong2 = `${item.function} - ${this.getRandom(ALL_FORMS)}`;
+                const wrong3 = `${this.getRandom(ALL_FUNCTIONS)} - ${this.getRandom(ALL_FORMS)}`;
+                question.options = this.shuffle([correctAnswer, wrong1, wrong2, wrong3]);
+                question.correctStr = correctAnswer;
+            } else if (qType === 6) { // صح / خطأ
+                const isTrue = Math.random() > 0.5;
+                question.isTrue = isTrue;
+                if (isTrue) {
+                    question.statement = `الكلمة الملونة هي: ${item.function} (${item.form})`;
+                } else {
+                    const fakeFunc = this.getRandom(ALL_FUNCTIONS, item.function);
+                    question.statement = `الكلمة الملونة هي: ${fakeFunc} (${item.form})`;
+                }
+                question.options = ['✔️ صحيح', '✖️ خطأ'];
+            }
+
+            this.questionsQueue.push(question);
+        });
+    },
+
+    generateOptions(correctAnswer, pool) {
+        let options = new Set([correctAnswer]);
+        while(options.size < 4) {
+            options.add(pool[Math.floor(Math.random() * pool.length)]);
+        }
+        return this.shuffle(Array.from(options));
+    },
+
+    showNextQuizQuestion() {
+        if (this.currentQuestionIndex >= this.questionsQueue.length) {
+            this.finishActivity();
+            return;
+        }
+
+        const q = this.questionsQueue[this.currentQuestionIndex];
+        this.currentQuestionData = q;
+        const item = q.data;
+
+        // تلوين الكلمة المستهدفة
+        const sentenceHTML = item.sentence.replace(item.target, `<span class="highlight">${item.target}</span>`);
+        document.getElementById('quiz-sentence').innerHTML = sentenceHTML;
+
+        let titleText = "";
+        if (q.type === 1) titleText = "ما هي الوظيفة النحوية للكلمة الملونة؟";
+        else if (q.type === 2) titleText = "ما هي الصيغة النحوية للكلمة الملونة؟";
+        else if (q.type === 3) titleText = "حدد الوظيفة والصيغة للكلمة الملونة:";
+        else if (q.type === 6) titleText = "هل هذا التحليل النحوي صحيح؟<br><br><span style='color:#555; font-size:1.5rem;'>" + q.statement + "</span>";
+        
+        document.getElementById('quiz-question-type').innerHTML = titleText;
+
+        const optionsBox = document.getElementById('quiz-options');
+        optionsBox.innerHTML = '';
+        
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => this.handleQuizAnswer(opt, q);
+            optionsBox.appendChild(btn);
+        });
+
+        this.updateProgressBar();
+    },
+
+    handleQuizAnswer(selectedOption, q) {
+        let isCorrect = false;
+        
+        if (q.type === 1) isCorrect = (selectedOption === q.data.function);
+        else if (q.type === 2) isCorrect = (selectedOption === q.data.form);
+        else if (q.type === 3) isCorrect = (selectedOption === q.correctStr);
+        else if (q.type === 6) {
+            isCorrect = (q.isTrue && selectedOption === '✔️ صحيح') || (!q.isTrue && selectedOption === '✖️ خطأ');
+        }
+
+        if (isCorrect) {
+            this.updateScore(5, true);
+            this.showFeedback(true, q.data.rule);
+        } else {
+            this.updateScore(0, false);
+            this.showFeedback(false, `الإجابة الصحيحة تتعلق بـ: ${q.data.function} (${q.data.form}). <br><br> ${q.data.rule}`);
+        }
+    },
+
+    /** نشاط السحب والإفلات (أو النقر للربط) */
+    setupDragAndDrop(data, type) {
+        const itemsBox = document.getElementById('dnd-items');
+        const targetsBox = document.getElementById('dnd-targets');
+        itemsBox.innerHTML = '<h4>الجمل:</h4>';
+        targetsBox.innerHTML = '<h4>الخيارات:</h4>';
+        
+        this.dndMatches = {};
+        this.selectedDragItem = null;
+
+        // أخذ 5 جمل عشوائية
+        const sample = this.shuffle(data).slice(0, 5);
+        
+        // الخيارات (وظائف أو صيغ)
+        let targets = sample.map(item => type === 4 ? item.function : item.form);
+        targets = [...new Set(targets)]; // إزالة التكرار
+        targets = this.shuffle(targets);
+
+        // إنشاء مناطق الإسقاط (Targets)
+        targets.forEach(tgt => {
+            const dropzone = document.createElement('div');
+            dropzone.className = 'dropzone';
+            dropzone.dataset.target = tgt;
+            dropzone.innerText = tgt;
+            
+            // أحداث السحب
+            dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+            dropzone.addEventListener('drop', e => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+                const dragId = e.dataTransfer.getData('text/plain');
+                this.handleDrop(dragId, dropzone);
+            });
+
+            // أحداث النقر للموبايل
+            dropzone.addEventListener('click', () => {
+                if(this.selectedDragItem) {
+                    this.handleDrop(this.selectedDragItem.id, dropzone);
+                    this.selectedDragItem.style.border = 'none';
+                    this.selectedDragItem = null;
+                }
+            });
+
+            targetsBox.appendChild(dropzone);
+        });
+
+        // إنشاء العناصر القابلة للسحب (Items)
+        sample.forEach((item, index) => {
+            const el = document.createElement('div');
+            el.className = 'draggable';
+            el.draggable = true;
+            el.id = 'drag-' + index;
+            // حفظ الإجابة الصحيحة في الداتا
+            el.dataset.answer = type === 4 ? item.function : item.form;
+            
+            // تلوين الكلمة
+            el.innerHTML = item.sentence.replace(item.target, `<span class="highlight">${item.target}</span>`);
+            
+            el.addEventListener('dragstart', e => {
+                e.dataTransfer.setData('text/plain', el.id);
+            });
+
+            // دعم النقر للموبايل
+            el.addEventListener('click', () => {
+                document.querySelectorAll('.draggable').forEach(d => d.style.borderRight = '5px solid var(--primary-color)');
+                el.style.borderRight = '5px solid var(--accent-color)';
+                this.selectedDragItem = el;
+            });
+
+            itemsBox.appendChild(el);
+        });
+    },
+
+    handleDrop(dragId, dropzone) {
+        const el = document.getElementById(dragId);
+        if(!el) return;
+        dropzone.appendChild(el);
+        this.dndMatches[dragId] = dropzone.dataset.target;
+    },
+
+    checkDragAndDrop() {
+        let allCorrect = true;
+        const draggables = document.querySelectorAll('.draggable');
+        
+        if(draggables.length === 0) return; // لا يوجد عناصر
+
+        draggables.forEach(el => {
+            const answer = el.dataset.answer;
+            const parent = el.parentElement;
+            if (parent.classList.contains('dropzone')) {
+                if (parent.dataset.target === answer) {
+                    el.style.backgroundColor = '#E8F5E9'; // أخضر
+                } else {
+                    el.style.backgroundColor = '#FFEBEE'; // أحمر
+                    allCorrect = false;
+                }
+            } else {
+                allCorrect = false;
+            }
+        });
+
+        if (allCorrect) {
+            this.updateScore(10, true);
+            this.showFeedback(true, "لقد قمت بمطابقة جميع العناصر بشكل صحيح!");
+            setTimeout(() => this.finishActivity(), 2000);
+        } else {
+            this.updateScore(0, false);
+            this.showFeedback(false, "بعض المطابقات غير صحيحة. راجع الألوان وحاول مجدداً.");
+        }
+    },
+
+    /** نشاط أكمل الجدول */
+    setupInputActivity(data) {
+        const item = data[Math.floor(Math.random() * data.length)];
+        this.currentQuestionData = item;
+        
+        document.getElementById('input-function').innerText = item.function;
+        document.getElementById('input-form').innerText = item.form;
+        document.getElementById('user-sentence').value = '';
+        document.getElementById('sample-answer-box').style.display = 'none';
+    },
+
+    showSampleAnswer() {
+        const box = document.getElementById('sample-answer-box');
+        const item = this.currentQuestionData;
+        box.innerHTML = `<strong>مثال:</strong> ${item.sentence}<br><small style="color:var(--text-muted)">(${item.rule})</small>`;
+        box.style.display = 'block';
+        this.updateScore(5, true); // نفترض أنه حاول
+    },
+
+    /** لعبة الذاكرة */
+    setupMemoryGame(data = null) {
+        const board = document.getElementById('memory-board');
+        board.innerHTML = '';
+        
+        let sourceData = data;
+        if (!sourceData) {
+            sourceData = this.currentCategory ? [...DB[this.currentCategory]] : [...DB.verbal, ...DB.nominal];
+        }
+        
+        // اختيار 6 أزواج (12 بطاقة)
+        const sample = this.shuffle(sourceData).slice(0, 6);
+        let cards = [];
+        
+        sample.forEach((item, index) => {
+            // بطاقة الجملة
+            cards.push({ id: index, type: 'sentence', text: item.sentence.replace(item.target, `<u>${item.target}</u>`) });
+            // بطاقة الوظيفة/الصيغة
+            cards.push({ id: index, type: 'rule', text: `${item.function}<br><small>(${item.form})</small>` });
+        });
+        
+        cards = this.shuffle(cards);
+        
+        let firstCard = null;
+        let secondCard = null;
+        let lockBoard = false;
+        let matchedPairs = 0;
+
+        cards.forEach((card, index) => {
+            const el = document.createElement('div');
+            el.className = 'memory-card';
+            el.dataset.id = card.id;
+            el.innerHTML = `
+                <div class="memory-card-inner">
+                    <div class="memory-card-front">❓</div>
+                    <div class="memory-card-back">${card.text}</div>
+                </div>
+            `;
+            
+            el.addEventListener('click', () => {
+                if (lockBoard) return;
+                if (el.classList.contains('flipped')) return;
+
+                el.classList.add('flipped');
+
+                if (!firstCard) {
+                    firstCard = el;
+                    return;
+                }
+
+                secondCard = el;
+                lockBoard = true;
+
+                if (firstCard.dataset.id === secondCard.dataset.id) {
+                    // تطابق
+                    setTimeout(() => {
+                        firstCard.classList.add('matched');
+                        secondCard.classList.add('matched');
+                        firstCard = null;
+                        secondCard = null;
+                        lockBoard = false;
+                        matchedPairs++;
+                        this.updateScore(5, true);
+                        if (matchedPairs === 6) {
+                            setTimeout(() => this.showFeedback(true, "لقد أكملت لعبة الذاكرة بنجاح!"), 500);
+                        }
+                    }, 500);
+                } else {
+                    // لا يوجد تطابق
+                    this.updateScore(0, false);
+                    setTimeout(() => {
+                        firstCard.classList.remove('flipped');
+                        secondCard.classList.remove('flipped');
+                        firstCard = null;
+                        secondCard = null;
+                        lockBoard = false;
+                    }, 1000);
+                }
+            });
+            
+            board.appendChild(el);
+        });
+    },
+
+    /** عجلة الحظ */
+    spinWheel() {
+        const wheel = document.getElementById('spin-wheel');
+        const deg = Math.floor(Math.random() * 3600) + 720; // دوران على الأقل لفتين
+        wheel.style.transform = `rotate(${deg}deg)`;
+        
+        document.getElementById('wheel-result').style.display = 'none';
+        document.getElementById('wheel-answer-box').style.display = 'none';
+
+        setTimeout(() => {
+            const randomFunc = this.getRandom(ALL_FUNCTIONS);
+            const randomForm = this.getRandom(ALL_FORMS);
+            
+            document.getElementById('wheel-func').innerText = randomFunc;
+            document.getElementById('wheel-form').innerText = randomForm;
+            document.getElementById('wheel-result').style.display = 'block';
+            
+            // البحث عن مثال في قاعدة البيانات إن وجد
+            const match = [...DB.verbal, ...DB.nominal].find(i => i.function === randomFunc && i.form === randomForm);
+            if (match) {
+                this.currentQuestionData = match;
+            } else {
+                this.currentQuestionData = { sentence: "لا يوجد مثال مسجل لهذه الحالة المحددة، حاول ابتكار واحدة مع معلمك!", rule: "" };
+            }
+        }, 3000);
+    },
+
+    showWheelAnswer() {
+        const box = document.getElementById('wheel-answer-box');
+        box.innerText = this.currentQuestionData.sentence;
+        box.style.display = 'block';
+        this.updateScore(5, true);
+    },
+
+    /** دوال المساعدة والنظام */
+    nextQuestion() {
+        this.closeModal();
+        
+        if (this.currentActivity === 7) {
+            let sourceData = this.currentCategory ? [...DB[this.currentCategory]] : [...DB.verbal, ...DB.nominal];
+            this.setupInputActivity(sourceData);
+            return;
+        }
+
+        this.currentQuestionIndex++;
+        this.showNextQuizQuestion();
+    },
+
+    finishActivity() {
+        let msg = `لقد أنهيت النشاط! مجموع نقاطك: ${this.score} 🏆`;
+        alert(msg);
+        this.goHome();
+    },
+
+    startFinalExam() {
+        this.currentCategory = null;
+        this.startActivity(10);
+    },
+
+    updateScore(points, isCorrect) {
+        if (isCorrect) {
+            this.score += points;
+            this.correctCount++;
+        } else {
+            this.wrongCount++;
+        }
+        
+        document.getElementById('score-val').innerText = this.score;
+        document.getElementById('correct-val').innerText = this.correctCount;
+        document.getElementById('wrong-val').innerText = this.wrongCount;
+    },
+
+    updateProgressBar() {
+        if (!this.questionsQueue.length) return;
+        const pct = (this.currentQuestionIndex / this.questionsQueue.length) * 100;
+        document.getElementById('progress-bar').style.width = `${pct}%`;
+    },
+
+    showFeedback(isCorrect, explanation) {
+        const modal = document.getElementById('feedback-modal');
+        const icon = document.getElementById('feedback-icon');
+        const title = document.getElementById('feedback-title');
+        const expBox = document.getElementById('feedback-explanation');
+        const btnRetry = document.getElementById('btn-retry');
+        const btnNext = document.getElementById('btn-next');
+
+        modal.classList.add('active');
+        expBox.innerHTML = explanation;
+
+        if (isCorrect) {
+            icon.innerText = '✅';
+            title.innerText = 'أحسنت! إجابة صحيحة';
+            title.style.color = 'var(--success-color)';
+            btnRetry.style.display = 'none';
+        } else {
+            icon.innerText = '❌';
+            title.innerText = 'للأسف، حاول مرة أخرى';
+            title.style.color = 'var(--danger-color)';
+            btnRetry.style.display = 'block';
+        }
+    },
+
+    closeModal() {
+        document.getElementById('feedback-modal').classList.remove('active');
+    },
+
+    shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    },
+
+    getRandom(array, exclude = null) {
+        let item = array[Math.floor(Math.random() * array.length)];
+        if (exclude && array.length > 1) {
+            while (item === exclude) {
+                item = array[Math.floor(Math.random() * array.length)];
+            }
+        }
+        return item;
+    }
+};
+
+// تهيئة التطبيق عند التحميل
+window.onload = () => {
+    app.goHome();
+};
+</script>
+</body>
+</html>
